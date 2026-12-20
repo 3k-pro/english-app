@@ -1,0 +1,135 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Daily English</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9fc;color:#242136;font:16px Arial,sans-serif}header,nav,.row,.flex,button{display:flex;align-items:center;gap:14px}header{background:white;border-bottom:1px solid #eeeaf2;padding:17px max(5%,(100% - 1100px)/2);justify-content:space-between}strong{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:8px}strong i,.avatar{background:#7053db;color:white;border-radius:13px;padding:9px;font: bold 21px Georgia}.avatar{background:#ffe1c7;color:#573621;border-radius:50%;width:40px;text-align:center}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;font-weight:600;font-size:15px;border-radius:13px;padding:13px 17px;justify-content:center}button:hover,.active{background:#f0ebff;color:#6646ca}main{max-width:1140px;margin:auto;padding:38px 20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.6px}h2{letter-spacing:-.7px}small,p{color:#69647a;line-height:1.55}small{font-size:14px}.row{justify-content:space-between}.layout{display:grid;grid-template-columns:2.15fr 1fr;gap:24px;margin-top:28px}.panel,.hero,dialog{background:white;border:1px solid #eae7ef;border-radius:24px;padding:25px}.hero{background:#dfd7ff;position:relative;overflow:hidden;border:none;padding:32px;margin-bottom:29px}.hero svg{position:absolute;right:0;bottom:0;width:43%}.hero article{position:relative;width:62%}.hero h2{font-size:32px;margin:21px 0 9px}.tag{font-size:14px;font-weight:bold;color:#543ca3}.primary{background:#29243f;color:white;padding:16px 23px;margin-top:25px}.primary:hover{background:#49378c;color:white}.panel{margin-bottom:18px}.tile{width:100%;background:white;border:1px solid #eae7ef;margin-top:12px;padding:17px;text-align:left;border-radius:19px;justify-content:flex-start}.tile span{flex:1}.tile small{display:block;font-weight:400;margin-top:4px}.tile b{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:22px}.tile em{border:2px solid #dedbe8;border-radius:50%;width:23px;height:23px;text-align:center;color:#6243ce}.days{display:flex;justify-content:space-between;margin:22px 0}.days span{text-align:center;font-size:13px;color:#69647a}.days b{display:grid;place-items:center;border-radius:50%;height:32px;width:32px;background:#f6f5fa;margin-top:9px}.days .now{outline:2px solid #8869ec}.days .done{background:#7053db;color:white}progress{width:100%;accent-color:#7555d9;height:12px;margin:13px 0}aside .panel+div{background:#fff1d9;border:none}h3{font-size:20px}.word{font-size:27px;margin:20px 0 6px}dialog{width:min(94%,540px);color:inherit;padding:28px}dialog::backdrop{background:#24213766}dialog h2,dialog p{margin:16px 0}input{width:100%;padding:15px;border:1px solid #aca2c4;border-radius:12px}dialog button{margin-top:9px}.wrap{flex-wrap:wrap}.light{background:#f2effb}.secondary{color:#6343c6}.line{margin:16px 0;border-bottom:1px solid #ebe7f0;padding-bottom:15px}a{color:#543ca3}button:disabled{opacity:.6}#feedback{white-space:pre-line}
+@media(max-width:850px){header{flex-wrap:wrap;gap:8px}nav{order:3;width:100%;justify-content:space-between;gap:0}nav button{padding:10px 6px;font-size:14px}.layout{grid-template-columns:1fr}main{padding:25px 14px}.hero{padding:21px}.hero h2{font-size:25px}.hero article{width:69%}.hero svg{width:40%;right:-3%}.hero .primary{padding:14px;font-size:14px}.panel{padding:20px}.tile{padding:13px;gap:10px}.tile b{width:41px;height:43px}.row small{font-size:13px}}
+@media(max-width:850px){header{gap:4px;padding:12px}strong{font-size:18px}strong i{font-size:16px}nav{width:100%}}#syncForm label{display:block;margin:12px 0}#syncForm input{margin-top:5px}</style>
+<header><strong><i>Aa</i> Daily English</strong><nav id=nav></nav><button id=cloud class=light style="font-size:14px;padding:10px">Синхронизация</button></header><main id=app></main><dialog id=modal></dialog>
+<template id=art><svg viewBox="0 0 320 290" aria-hidden="true"><g fill="#faf6ff"><path d="M55 68q1 19 17 21-16 1-17 21-2-19-17-21 16-1 17-21M270 22q1 19 17 21-16 1-17 21-2-19-17-21 16-1 17-21"/></g>
+<g stroke="#272239" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M230 240Q320 258 297 171Q284 142 275 165Q304 228 237 211" fill="#272239"/>
+<path d="M117 187Q96 214 105 255H249Q265 198 222 171" fill="#29263c"/>
+<path d="M94 125L94 58Q96 47 140 86Q175 76 206 88Q251 45 248 65L244 128C280 231 65 232 94 125" fill="#29263c"/>
+<path d="M83 139C68 0 268 -10 261 139" stroke="#29263c" stroke-width="16" fill="none"/><path d="M83 139C68 0 268 -10 261 139" stroke="#ffb766" stroke-width="9" fill="none"/>
+<g fill="#ffbc73"><rect x="68" y="111" width="36" height="65" rx="17"/><rect x="238" y="111" width="36" height="65" rx="17"/></g>
+<g fill="#fff"><ellipse cx="141" cy="137" rx="14" ry="19"/><ellipse cx="196" cy="137" rx="14" ry="19"/></g><ellipse cx="137" cy="143" rx="5" ry="9"/><ellipse cx="192" cy="143" rx="5" ry="9"/>
+<path stroke="#ffceb9" fill="none" d="M158 164q6 7 11-2 6 9 12 2M117 158l9 1M211 159l9-1"/>
+<path fill="#fff9eb" d="M26 198Q90 180 145 222Q191 191 257 201L230 279H65Z"/><path fill="#a28af1" d="M13 205Q88 202 145 232Q194 209 265 208L235 286H58Z"/><path d="M145 232l3 53M37 143l-16-12m20-4-5-15" fill="none"/>
+<g fill="#302c46"><ellipse cx="59" cy="234" rx="23" ry="15" transform="rotate(25 59 234)"/><ellipse cx="238" cy="234" rx="23" ry="15" transform="rotate(-25 238 234)"/></g></g></svg></template>
+<script>const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),date=(n=0)=>{let d=new Date;d.setDate(d.getDate()+n);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')},today=date(),day=(new Date().getDay()+6)%7
+let s=JSON.parse(localStorage.dailyEN1||'{"days":{},"words":{},"runs":{},"scores":{}}'),page=0
+const log=s.days[today]??=[],save=()=>{localStorage.dailyEN1=JSON.stringify(s);localStorage.dirty="1";syncLabel()},pages=['Сегодня','Уроки','Словарь','Прогресс']
+const lessons=[
+['Диагностика A1 · Блок 5','Вопросы и отрицания',[
+["I ___ not tired today.","am","Tired описывает состояние. Какая форма be нужна с I?"],
+["___ your daughter dance every week?","does","Dance — действие. В Present Simple с she нужен вспомогательный глагол."],
+["___ you at home yesterday?","were","Для места в прошлом нужна форма be с you."],
+["How much ___ this bag cost?","does","Cost — основной глагол, this bag заменяется на it."],
+["I'm waiting ___ my friend.","for","Перед тем, кого ждём, после wait нужен предлог."],
+["She likes ___ (dance).","dancing|to dance","После like подходят форма с -ing и инфинитив с to."]]],
+['В кафе','Понимание на слух',[
+['Что заказала Майя? Впиши напиток по-английски.','tea|iced tea|an iced tea','Послушай фразу после Can I have.'],
+['Сколько стоит напиток? Ответь цифрой.','3|three|3 dollars|three dollars|$3','Найди сумму перед dollars.'],
+['Майя остаётся в кафе? Напиши yes или no.','no','To go означает «с собой».']]],
+['Used to','Привычки',[
+['I ___ dance every Friday, but now I swim.','used to','Это прежняя привычка. После пропуска стоит начальная форма глагола.'],
+['I am used to ___ (live) near the sea.','living','Be used to означает «быть привыкшей». После to здесь нужна форма с -ing.'],
+['I’m still ___ used to the heat.','getting','Я ещё привыкаю. Нужна форма get для процесса прямо сейчас.']]],
+['Бронирование столика','Разговорная практика',[
+['Скажи вслух, что хочешь забронировать столик. Затем дополни фразу. I’d like to ___ a table.','book|reserve','Подойдут два глагола на b или r.'],
+['How many people? Ответь вслух и вставь предлог. A table ___ six, please.','for','Как сказать «для шестерых»?'],
+['What time? Произнеси ответ и вставь предлог. ___ seven, please.','at','Для точного времени нужен предлог из двух букв.']]]]
+const story="Maya walks into a café. Can I have an iced tea, please? Of course. That's three dollars. For here or to go? To go, please. My dance class starts soon."
+const words=[['wait for','ждать кого-то','I’m waiting for my husband.'],['make an appointment','записаться на приём','Can I make an appointment?'],['calm down','успокоиться','Music helps me calm down.'],['get used to','привыкать','I’m getting used to the heat.'],['to go','с собой','Two teas to go, please.'],['book a table','забронировать столик','Can I book a table for six?'],['get through','дозвониться','I couldn’t get through.'],['flatmate','сосед по квартире','My flatmate is a dancer.']]
+const due=()=>words.map((_,i)=>i).filter(i=>!(s.words[i]?.time>Date.now()))
+const btn=(label,fn,c='light')=>'<button class="'+c+'" onclick="'+fn+'">'+label+'</button>'
+function speak(t){try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;u.onerror=e=>{if(e.error!='interrupted'&&e.error!='canceled')alert('Озвучка недоступна. Используй текст.')};speechSynthesis.speak(u)}catch{alert('Озвучка недоступна. Используй текст.')}}
+function render(n=page){
+page=n;$('nav').innerHTML=pages.map((p,i)=>btn(p,'render('+i+')',i===n?'active':'')).join('')
+let next=lessons.findIndex((l,i)=>!s.scores[i]),focus=next<0?0:next
+const tile=i=>'<button class="tile" onclick="start('+i+')"><b style="background:'+['#e7dfff','#d6f4eb','#ffe4cd','#ffdeec'][i]+'">'+['Aa','♫','✎','“ ”'][i]+'</b><span>'+lessons[i][0]+'<small>'+lessons[i][1]+' · '+lessons[i][2].length+' '+(lessons[i][2].length===6?'заданий':'задания')+'</small></span><em>'+(s.scores[i]?'✓':'')+'</em></button>'
+let count=log.length,week=Array.from({length:7},(_,i)=>s.days[date(i-day)]?.length||0)
+let calendar='<div class="panel"><h3>Моя неделя</h3><div class="days">'+week.map((v,i)=>'<span>'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]+'<b class="'+(i==day?'now ':'')+(v?'done':'')+'">'+(v?'✓':new Date(new Date().setDate(new Date().getDate()+i-day)).getDate())+'</b></span>').join('')+'</div><div class=row>Цель на сегодня <b>'+count+' / 3</b></div><progress max=3 value="'+count+'"></progress><small>'+(count>=3?'Цель достигнута!':'Достаточно трёх ответов за день')+'</small></div>'
+let w=(Object.values(s.days).filter(a=>a.length).length||1)-1;w%=words.length
+app.innerHTML=n===0?'<div class=row><h1>Привет!</h1><small>'+new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})+'</small></div><div class=layout><section><div class=hero>'+$('art').innerHTML+'<article><div class=tag>УРОК ДНЯ · '+(focus?'5':'7')+' МИН</div><h2>'+lessons[focus][0]+'</h2><p>'+lessons[focus][1]+'</p>'+btn(s.runs[focus]?'Продолжить':next<0?'Повторить':'Начать урок','start('+focus+')','primary')+'</article></div><div class=row><h2>Практика</h2>'+btn('Все уроки','render(1)','secondary')+'</div>'+[1,2,3].map(tile).join('')+'</section><aside>'+calendar+'<div class=panel><div class=row><b>Фраза дня</b>'+btn('Слушать','speak(words['+w+'][0])','secondary')+'</div><h3 class=word>'+words[w][0]+'</h3>'+words[w][1]+'<p style="margin-top:16px">'+words[w][2]+'</p></div>'+btn('Повторить слова · '+due().length,'review()')+'</aside></div>':
+n===1?'<h1>Уроки</h1>'+lessons.map((_,i)=>tile(i)).join('')+'<h2 style="margin-top:32px">Видео для практики</h2><p>Посмотри без субтитров, затем перескажи две фразы вслух.</p><a class=tile target=_blank href="https://www.youtube.com/watch?v=THMKsKMTyqg">VOA · What Are You Doing?</a><a class=tile target=_blank href="https://www.youtube.com/watch?v=KNu3fR6ooo8">Eating Lunch at a Restaurant</a>':
+n===2?'<h1>Словарь</h1>'+btn('Тренировка · '+due().length,'review()','primary')+words.map(([a,b,c],i)=>'<div class="line row"><div><b>'+a+'</b> · '+b+'<p>'+c+'</p><small>'+(due().includes(i)?'К повторению':'Повторить '+new Date(s.words[i].time).toLocaleDateString('ru'))+'</small></div>'+btn('Слушать','speak(words['+i+'][2])')+'</div>').join(''):
+'<h1>Прогресс</h1><div class=layout><section class=panel><h2>Пройдено уроков · '+Object.keys(s.scores).length+' / 4</h2><p>Результаты последних попыток с первого ответа</p>'+lessons.map((l,i)=>'<div class=line>'+l[0]+' · '+(s.scores[i]?.result||'Пока нет результата')+'</div>').join('')+'Дней занятий · '+Object.values(s.days).filter(x=>x.length).length+'</section>'+calendar+'</div><p>Данные сохраняются в этом браузере. Для переноса на другое устройство используй синхронизацию с GitHub.</p>'
+}
+function show(title,html){modal.innerHTML='<div class=row><b>'+title+'</b>'+btn('Закрыть','modal.close()','secondary')+'</div>'+html;if(!modal.open)modal.showModal()}
+modal.onclose=()=>{window.speechSynthesis?.cancel();render()}
+function start(i,short=false){
+let [name,topic,q]=lessons[i],r=s.runs[i]??={k:0,ok:0,errors:[]};save()
+let [task,ans,hint]=q[r.k]
+show((r.k+1)+' из '+q.length+' · '+name,'<progress max='+q.length+' value='+r.k+'></progress>'+(i===1?btn('▶ Слушать диалог','speak(story)')+'<details><summary>Текст диалога</summary><p>'+story+'</p></details>':'')+'<h2>'+task+'</h2><form><input placeholder="Твой ответ" aria-label="Твой ответ" autocomplete=off required><button class=primary>Проверить</button></form><div id=help></div><p id=feedback aria-live=polite></p><div id=actions></div>')
+const input=modal.querySelector('input'),fb=$('feedback'),actions=$('actions'),help=$('help')
+help.innerHTML=btn('Подсказка',"$('feedback').textContent=lessons["+i+"][2]["+r.k+"][2]",'secondary')
+function finish(ok){
+if(!r.missed&&ok)r.ok++;else r.errors.push(task+' — '+ans.split('|')[0])
+log.push(ok?1:0);r.k++;delete r.missed;save()
+modal.querySelector('form').remove();help.remove();fb.textContent=(ok?'Верно! ':'Ответ — '+ans.replaceAll('|',' / '))+'\n'+hint
+let end=r.k===q.length
+if(end){s.scores[i]={result:r.ok+' / '+q.length};delete s.runs[i];save()}
+actions.innerHTML='<button class=primary>'+(end?'Результат':'Дальше')+'</button>'
+actions.firstChild.onclick=()=>end?show('Урок завершён','<h2>'+r.ok+' из '+q.length+' с первой попытки</h2>'+r.errors.map(e=>'<p>'+e+'</p>').join('')+btn('Готово','modal.close()','primary')):start(i)
+
+if(!end&&r.k===3){actions.firstChild.onclick=()=>start(i);actions.insertAdjacentHTML('beforeend',btn('Закончить на сегодня','modal.close()'))}
+}
+modal.querySelector('form').onsubmit=e=>{e.preventDefault();if(ans.split('|').includes(input.value.trim().toLowerCase().replace(/[.!?]+$/,'')))return finish(true)
+r.missed=true;save();fb.textContent='Попробуй ещё раз. '+hint;actions.innerHTML='<button class=light>Показать ответ</button>';actions.firstChild.onclick=()=>finish(false);input.select()}
+}
+function review(){
+let i=due()[0];if(i===undefined)return show('Словарь','<h2>На сегодня всё!</h2><p>Следующее повторение '+new Date(Math.min(...Object.values(s.words).map(w=>w.time))).toLocaleString('ru')+'</p>')
+let [a,b,c]=words[i];show('Осталось '+due().length,'<h2>'+b+'</h2><p>Вспомни английское выражение вслух.</p><div id=card><button class=primary>Открыть карточку</button></div>')
+$('card').firstChild.onclick=()=>{$('card').innerHTML='<h2>'+a+'</h2><p>'+c+'</p>'+btn('Слушать','speak(words['+i+'][2])')+'<div class=flex>'+btn('Ещё раз','rate('+i+',0)')+btn('Помню','rate('+i+',1)')+'</div>'}
+}
+function rate(i,v){let k=v?Math.min(4,(s.words[i]?.k||0)+1):0;s.words[i]={k,time:Date.now()+[600000,86400000,259200000,604800000,2592000000][k]};log.push(v);save();review()}
+render()
+
+const cloud=$('cloud')
+function syncLabel(){cloud.textContent=localStorage.dirty?'Синхронизация •':'Синхронизация'}
+syncLabel()
+cloud.onclick=()=>{
+show('Синхронизация с GitHub','<p>На первом устройстве сохрани прогресс, на другом загрузи его перед занятием. После урока снова сохрани изменения.</p><p>Создай <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a> только для english-learning с правом Contents — Read and write. Токен вводится на время операции. В чат его не отправляй.</p><form id=syncForm><label>Токен GitHub<input type=password required autocomplete=off name=pat></label><label>Пароль шифрования<input type=password name=pass required minlength=12 autocomplete=off placeholder="Минимум 12 символов"></label><small>Один пароль на всех устройствах. Сохрани его, восстановить его нельзя.</small><div class="flex wrap"><button class=light value=load>Загрузить</button><button class=light value=push>Сохранить</button></div><p role=status id=msg></p></form>')
+$('syncForm').onsubmit=async e=>{
+e.preventDefault()
+const form=e.target,field=new FormData(form),push=e.submitter.value==='push',msg=$('msg'),buttons=form.querySelectorAll('button')
+buttons.forEach(b=>b.disabled=true)
+const raw=JSON.stringify(s)
+try{
+msg.textContent='Проверка доступа…'
+const headers={Authorization:'Bearer '+field.get('pat').trim(),Accept:'application/vnd.github+json'}
+form.elements.pat.value='';form.elements.pass.value=''
+const api=async(path,options={})=>fetch('https://api.github.com/repos/3k-pro/english-learning'+path,{...options,headers,cache:'no-store',redirect:'error'})
+const repo=await api('')
+if(!repo.ok||!(await repo.json()).private)throw Error('Проверь доступ токена к закрытому репозиторию english-learning.')
+const path='/contents/daily-english-v1.json',res=await api(path)
+if(!res.ok&&res.status!==404)throw Error('Не удалось прочитать файл. Проверь право Contents.')
+const file=res.ok?await res.json():null
+if(!file&&!push)throw Error('Сохранений ещё нет. Сначала сохрани прогресс на основном устройстве.')
+const encode=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join('')),decode=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),enc=new TextEncoder()
+const salt=file?decode(file.content).slice(0,16):crypto.getRandomValues(new Uint8Array(16))
+const base=await crypto.subtle.importKey('raw',enc.encode(field.get('pass')),'PBKDF2',false,['deriveKey'])
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+let data
+if(file){
+const arr=decode(file.content)
+try{data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:arr.slice(16,28)},key,arr.slice(28))))}catch{throw Error('Неверный пароль или повреждённый файл.')}
+if(!push){
+if(!data.days||!data.words||!data.scores||!data.runs)throw Error('Неизвестный формат данных.')
+if(localStorage.dirty&&!confirm('Заменить местные несохранённые ответы версией из GitHub?')){msg.textContent='Загрузка отменена';return}
+localStorage.dailyEN1=JSON.stringify(data);localStorage.remoteVersion=file.sha;localStorage.removeItem('dirty');location.reload();return
+}
+if(file.sha!==localStorage.remoteVersion)throw Error('Версия на GitHub изменилась. Сохранение остановлено. Загрузка заменит местные ответы.')
+}
+const iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(raw))
+const write=await api(path,{method:'PUT',body:JSON.stringify({message:'Sync encrypted lesson progress',content:encode([...salt,...iv,...new Uint8Array(cipher)]),sha:file?.sha})})
+if(!write.ok)throw Error('Сохранение не выполнено. Проверь права записи и версию файла.')
+localStorage.remoteVersion=(await write.json()).content.sha
+if(raw===JSON.stringify(s))localStorage.removeItem('dirty')
+syncLabel();msg.textContent='Прогресс сохранён в GitHub.'
+}catch(err){msg.textContent=navigator.onLine?err.message:'Нет сети. Результаты остались на устройстве.'}
+finally{buttons.forEach(b=>b.disabled=false)}
+}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></html>
