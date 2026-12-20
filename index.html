@@ -169,7 +169,18 @@ let file=await remote(candidate)
 if(setup){const check=await api('',{},candidate);if(!check.ok||!(await check.json()).private)throw Error('Токен должен иметь доступ к приватному english-learning.')
 if(f.get('remember'))localStorage.setItem(vaultName,await seal(token,pass));else localStorage.removeItem(vaultName)}
 credentials=candidate;blocked=false
-setStatus('Подключено')
+const base=localStorage.remoteVersion||''
+if(file&&file.sha!==base){
+if(snapshot()===JSON.stringify(file.data)){
+localStorage.remoteVersion=file.sha;localStorage.removeItem('dirty')
+}else if(localStorage.dirty==='1'||(!base&&hasProgress(s))){
+blocked=true
+}else{
+adopt(file.data,file.sha)
+}
+}
+if(!file&&base)blocked=true
+setStatus(blocked?'Конфликт версий':'Подключено')
 modal.close()
 }catch(e){setStatus(e.name==='OperationError'?'Неверный пароль.':e.message);button.disabled=false}
 finally{busy=false;if(credentials)scheduleSync(0)}
