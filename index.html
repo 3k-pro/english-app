@@ -85,7 +85,7 @@ $('card').firstChild.onclick=()=>{$('card').innerHTML='<h2>'+a+'</h2><p>'+c+'</p
 function rate(i,v){let k=v?Math.min(4,(s.words[i]?.k||0)+1):0;s.words[i]={k,time:Date.now()+[600000,86400000,259200000,604800000,2592000000][k]};log.push(v);save();review()}
 render()
 
-const cloud=$('cloud'),vaultName='english.v2.credentials',path='/contents/daily-english-v1.json',enc=new TextEncoder(),dec=new TextDecoder()
+const cloud=$('cloud'),vaultName='english.v2.credentials',path='/contents/daily-english-v2.json',legacyPath='/contents/daily-english-v1.json',enc=new TextEncoder(),dec=new TextDecoder()
 let credentials=null,busy=false,timer=null,syncState='Локально',blocked=false
 const utf=b=>enc.encode(b),b64=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join('')),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),random=n=>crypto.getRandomValues(new Uint8Array(n))
 function setStatus(t){syncState=t;syncLabel();const status=$('syncmsg');if(status)status.textContent=t}
@@ -99,11 +99,13 @@ function hasProgress(o){return Object.values(o.days).some(a=>a.length)||Object.k
 function adopt(data,sha){s=data;log=s.days[today]??=[];localStorage.dailyEN1=snapshot();localStorage.remoteVersion=sha;localStorage.removeItem('dirty');render()}
 async function api(p,options={},creds=credentials){return fetch('https://api.github.com/repos/3k-pro/english-learning'+p,{...options,headers:{Authorization:'Bearer '+creds.token,Accept:'application/vnd.github+json',...(options.body?{'Content-Type':'application/json'}:{})},cache:'no-store',redirect:'error'})}
 async function remote(creds=credentials){
-const response=await api(path,{},creds)
+let sourcePath=path,response=await api(path,{},creds)
+if(response.status===404){sourcePath=legacyPath;response=await api(legacyPath,{},creds)}
 if(response.status===404){const r=await api('',{},creds);if(!r.ok||!(await r.json()).private)throw Error('Проверь доступ к приватному english-learning.');return null}
 if(!response.ok)throw Error(response.status===401?'Ключ GitHub истёк. Подключи заново.':'GitHub временно не отвечает или запрещает доступ.')
 const f=await response.json();let data
-if(typeof f.content!=='string'||!f.content.trim()||!f.sha||(f.encoding&&f.encoding!=='base64'))throw Error('GitHub вернул неполный или неизвестный формат файла прогресса. Данные не изменены.')
+const unreadable=message=>Object.assign(Error(message),{legacy:sourcePath===legacyPath})
+if(typeof f.content!=='string'||!f.content.trim()||!f.sha||(f.encoding&&f.encoding!=='base64'))throw unreadable('GitHub вернул неполный или неизвестный формат файла прогресса. Данные не изменены.')
 const blob=f.content.replace(/\s/g,'')
 let decrypted=false
 // Accept both raw encrypted bytes and a text file containing the encrypted Base64.
@@ -112,9 +114,9 @@ try{const inner=dec.decode(un64(blob)).trim().replace(/\s/g,'');if(/^[A-Za-z0-9+
 for(const candidate of candidates){
 try{const plaintext=await unseal(candidate,creds.pass);decrypted=true;data=JSON.parse(plaintext);if(valid(data))break}catch{}
 }
-if(!decrypted)throw Error('Не удалось расшифровать сохранение GitHub. Возможно, другой пароль или повреждённый файл. Данные не изменены.')
-if(!valid(data))throw Error('Неизвестный формат сохранения. Данные не изменены.')
-return {data,sha:f.sha}
+if(!decrypted)throw unreadable('Не удалось расшифровать сохранение GitHub. Возможно, другой пароль или повреждённый файл. Данные не изменены.')
+if(!valid(data))throw unreadable('Неизвестный формат сохранения. Данные не изменены.')
+return {data,sha:f.sha,sourcePath}
 }
 function scheduleSync(delay=500){if(!credentials||blocked)return;clearTimeout(timer);timer=setTimeout(runSync,delay)}
 async function runSync(){
@@ -135,9 +137,9 @@ adopt(file.data,file.sha);setStatus('✓ Сохранено');return
 }
 if(!file&&base){blocked=true;setStatus('Сохранение GitHub отсутствует');return}
 if(dirty||(!file&&hasProgress(s))){
-const content=await seal(raw,creds.pass)
+const content=b64(utf(await seal(raw,creds.pass)))
 if(creds!==credentials)return
-const res=await api(path,{method:'PUT',body:JSON.stringify({message:'Auto-sync encrypted English progress',content,...(file?{sha:file.sha}:{})})},creds)
+const res=await api(path,{method:'PUT',body:JSON.stringify({message:'Auto-sync encrypted English progress',content,...(file?.sourcePath===path?{sha:file.sha}:{})})},creds)
 if(res.status===409||res.status===422){blocked=true;setStatus('Конфликт версий');return}
 if(!res.ok)throw Error('Не удалось сохранить. Проверь права Contents: read/write.')
 localStorage.remoteVersion=(await res.json()).content.sha
@@ -168,12 +170,13 @@ if($('resetCred'))$('resetCred').onclick=()=>openSync(true)
 const form=$('syncForm')
 form.onsubmit=async e=>{
 e.preventDefault();if(busy)return;busy=true;const button=form.querySelector('button');button.disabled=true
-const f=new FormData(form),pass=f.get('pass')
+const f=new FormData(form),pass=f.get('pass');let candidate
+$('recoverSync')?.remove()
 try{
 setStatus('Подключение…')
 let token
 if(setup){token=f.get('pat').trim()}else{try{token=await unseal(saved,pass)}catch{throw Error('Неверный пароль для токена, сохранённого в этом браузере. Прогресс не изменён.')}}
-const candidate={token,pass}
+candidate={token,pass}
 if(!token)throw Error('Введи токен.')
 let file=await remote(candidate)
 if(setup){const check=await api('',{},candidate);if(!check.ok||!(await check.json()).private)throw Error('Токен должен иметь доступ к приватному english-learning.')
@@ -192,7 +195,24 @@ adopt(file.data,file.sha)
 if(!file&&base)blocked=true
 setStatus(blocked?'Конфликт версий':'Подключено')
 modal.close()
-}catch(e){setStatus(e.name==='OperationError'?'Неверный пароль.':e.message);button.disabled=false}
+}catch(e){
+setStatus(e.name==='OperationError'?'Неверный пароль.':e.message);button.disabled=false
+if(e.legacy&&candidate){
+const recover=document.createElement('button');recover.type='button';recover.id='recoverSync';recover.className='light';recover.textContent='Создать новое сохранение из данных этого устройства';form.append(recover)
+recover.onclick=async()=>{
+if(busy||!confirm('Создать новый зашифрованный файл из прогресса этого устройства? Старый файл GitHub останется нетронутым.'))return
+busy=true;recover.disabled=true;button.disabled=true
+try{
+const raw=snapshot(),content=b64(utf(await seal(raw,candidate.pass)))
+const res=await api(path,{method:'PUT',body:JSON.stringify({message:'Create text-safe encrypted English progress',content})},candidate)
+if(!res.ok)throw Error('Новое сохранение не создано. Возможно, оно уже существует. Проверь подключение снова.')
+const result=await res.json();localStorage.remoteVersion=result.content.sha
+if(raw===snapshot())localStorage.removeItem('dirty')
+busy=false;button.disabled=false;recover.remove();form.requestSubmit()
+}catch(err){setStatus(err.message);recover.disabled=false;button.disabled=false;busy=false}
+}
+}
+}
 finally{busy=false;if(credentials)scheduleSync(0)}
 }
 }
