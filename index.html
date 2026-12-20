@@ -17,7 +17,7 @@
 <g fill="#302c46"><ellipse cx="59" cy="234" rx="23" ry="15" transform="rotate(25 59 234)"/><ellipse cx="238" cy="234" rx="23" ry="15" transform="rotate(-25 238 234)"/></g></g></svg></template>
 <script>const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),date=(n=0)=>{let d=new Date;d.setDate(d.getDate()+n);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')},today=date(),day=(new Date().getDay()+6)%7
 let s=JSON.parse(localStorage.dailyEN1||'{"days":{},"words":{},"runs":{},"scores":{}}'),page=0
-const log=s.days[today]??=[],save=()=>{localStorage.dailyEN1=JSON.stringify(s);localStorage.dirty="1";syncLabel()},pages=['Сегодня','Уроки','Словарь','Прогресс']
+let log=s.days[today]??=[];const save=()=>{localStorage.dailyEN1=JSON.stringify(s);localStorage.dirty="1";syncLabel();scheduleSync()},pages=['Сегодня','Уроки','Словарь','Прогресс']
 const lessons=[
 ['Диагностика A1 · Блок 5','Вопросы и отрицания',[
 ["I ___ not tired today.","am","Tired описывает состояние. Какая форма be нужна с I?"],
@@ -53,10 +53,10 @@ let w=(Object.values(s.days).filter(a=>a.length).length||1)-1;w%=words.length
 app.innerHTML=n===0?'<div class=row><h1>Привет!</h1><small>'+new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})+'</small></div><div class=layout><section><div class=hero>'+$('art').innerHTML+'<article><div class=tag>УРОК ДНЯ · '+(focus?'5':'7')+' МИН</div><h2>'+lessons[focus][0]+'</h2><p>'+lessons[focus][1]+'</p>'+btn(s.runs[focus]?'Продолжить':next<0?'Повторить':'Начать урок','start('+focus+')','primary')+'</article></div><div class=row><h2>Практика</h2>'+btn('Все уроки','render(1)','secondary')+'</div>'+[1,2,3].map(tile).join('')+'</section><aside>'+calendar+'<div class=panel><div class=row><b>Фраза дня</b>'+btn('Слушать','speak(words['+w+'][0])','secondary')+'</div><h3 class=word>'+words[w][0]+'</h3>'+words[w][1]+'<p style="margin-top:16px">'+words[w][2]+'</p></div>'+btn('Повторить слова · '+due().length,'review()')+'</aside></div>':
 n===1?'<h1>Уроки</h1>'+lessons.map((_,i)=>tile(i)).join('')+'<h2 style="margin-top:32px">Видео для практики</h2><p>Посмотри без субтитров, затем перескажи две фразы вслух.</p><a class=tile target=_blank href="https://www.youtube.com/watch?v=THMKsKMTyqg">VOA · What Are You Doing?</a><a class=tile target=_blank href="https://www.youtube.com/watch?v=KNu3fR6ooo8">Eating Lunch at a Restaurant</a>':
 n===2?'<h1>Словарь</h1>'+btn('Тренировка · '+due().length,'review()','primary')+words.map(([a,b,c],i)=>'<div class="line row"><div><b>'+a+'</b> · '+b+'<p>'+c+'</p><small>'+(due().includes(i)?'К повторению':'Повторить '+new Date(s.words[i].time).toLocaleDateString('ru'))+'</small></div>'+btn('Слушать','speak(words['+i+'][2])')+'</div>').join(''):
-'<h1>Прогресс</h1><div class=layout><section class=panel><h2>Пройдено уроков · '+Object.keys(s.scores).length+' / 4</h2><p>Результаты последних попыток с первого ответа</p>'+lessons.map((l,i)=>'<div class=line>'+l[0]+' · '+(s.scores[i]?.result||'Пока нет результата')+'</div>').join('')+'Дней занятий · '+Object.values(s.days).filter(x=>x.length).length+'</section>'+calendar+'</div><p>Данные сохраняются в этом браузере. Для переноса на другое устройство используй синхронизацию с GitHub.</p>'
+'<h1>Прогресс</h1><div class=layout><section class=panel><h2>Пройдено уроков · '+Object.keys(s.scores).length+' / 4</h2><p>Результаты последних попыток с первого ответа</p>'+lessons.map((l,i)=>'<div class=line>'+l[0]+' · '+(s.scores[i]?.result||'Пока нет результата')+'</div>').join('')+'Дней занятий · '+Object.values(s.days).filter(x=>x.length).length+'</section>'+calendar+'</div><p>Прогресс сохраняется на устройстве. После подключения GitHub он автоматически синхронизируется при наличии сети.</p>'
 }
 function show(title,html){modal.innerHTML='<div class=row><b>'+title+'</b>'+btn('Закрыть','modal.close()','secondary')+'</div>'+html;if(!modal.open)modal.showModal()}
-modal.onclose=()=>{window.speechSynthesis?.cancel();render()}
+modal.onclose=()=>{window.speechSynthesis?.cancel();render();scheduleSync()}
 function start(i,short=false){
 let [name,topic,q]=lessons[i],r=s.runs[i]??={k:0,ok:0,errors:[]};save()
 let [task,ans,hint]=q[r.k]
@@ -85,51 +85,102 @@ $('card').firstChild.onclick=()=>{$('card').innerHTML='<h2>'+a+'</h2><p>'+c+'</p
 function rate(i,v){let k=v?Math.min(4,(s.words[i]?.k||0)+1):0;s.words[i]={k,time:Date.now()+[600000,86400000,259200000,604800000,2592000000][k]};log.push(v);save();review()}
 render()
 
-const cloud=$('cloud')
-function syncLabel(){cloud.textContent=localStorage.dirty?'Синхронизация •':'Синхронизация'}
-syncLabel()
-cloud.onclick=()=>{
-show('Синхронизация с GitHub','<p>На первом устройстве сохрани прогресс, на другом загрузи его перед занятием. После урока снова сохрани изменения.</p><p>Создай <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a> только для english-learning с правом Contents — Read and write. Токен вводится на время операции. В чат его не отправляй.</p><form id=syncForm><label>Токен GitHub<input type=password required autocomplete=off name=pat></label><label>Пароль шифрования<input type=password name=pass required minlength=12 autocomplete=off placeholder="Минимум 12 символов"></label><small>Один пароль на всех устройствах. Сохрани его, восстановить его нельзя.</small><div class="flex wrap"><button class=light value=load>Загрузить</button><button class=light value=push>Сохранить</button></div><p role=status id=msg></p></form>')
-$('syncForm').onsubmit=async e=>{
-e.preventDefault()
-const form=e.target,field=new FormData(form),push=e.submitter.value==='push',msg=$('msg'),buttons=form.querySelectorAll('button')
-buttons.forEach(b=>b.disabled=true)
-const raw=JSON.stringify(s)
+const cloud=$('cloud'),vaultName='english.v2.credentials',path='/contents/daily-english-v1.json',enc=new TextEncoder(),dec=new TextDecoder()
+let credentials=null,busy=false,timer=null,syncState='Локально',blocked=false
+const utf=b=>enc.encode(b),b64=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join('')),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),random=n=>crypto.getRandomValues(new Uint8Array(n))
+function setStatus(t){syncState=t;syncLabel();const status=$('syncmsg');if(status)status.textContent=t}
+function syncLabel(){cloud.textContent=credentials?(localStorage.dirty?'• '+syncState:syncState):localStorage.getItem(vaultName)?'Войти для синхронизации':'Подключить GitHub';cloud.title=syncState}
+async function encryptionKey(pass,salt){const base=await crypto.subtle.importKey('raw',utf(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(text,pass,salt=random(16)){const iv=random(12),key=await encryptionKey(pass,salt),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,utf(text));return b64([...salt,...iv,...new Uint8Array(cipher)])}
+async function unseal(blob,pass){const arr=un64(blob),key=await encryptionKey(pass,arr.slice(0,16));return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:arr.slice(16,28)},key,arr.slice(28)))}
+function snapshot(){return JSON.stringify(s)}
+function valid(o){return o&&['days','words','scores','runs'].every(k=>o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))}
+function hasProgress(o){return Object.values(o.days).some(a=>a.length)||Object.keys(o.words).length||Object.keys(o.runs).length||Object.keys(o.scores).length}
+function adopt(data,sha){s=data;log=s.days[today]??=[];localStorage.dailyEN1=snapshot();localStorage.remoteVersion=sha;localStorage.removeItem('dirty');render()}
+async function api(p,options={},creds=credentials){return fetch('https://api.github.com/repos/3k-pro/english-learning'+p,{...options,headers:{Authorization:'Bearer '+creds.token,Accept:'application/vnd.github+json',...(options.body?{'Content-Type':'application/json'}:{})},cache:'no-store',redirect:'error'})}
+async function remote(creds=credentials){
+const response=await api(path,{},creds)
+if(response.status===404){const r=await api('',{},creds);if(!r.ok||!(await r.json()).private)throw Error('Проверь доступ к приватному english-learning.');return null}
+if(!response.ok)throw Error(response.status===401?'Ключ GitHub истёк. Подключи заново.':'GitHub временно не отвечает или запрещает доступ.')
+const f=await response.json();let data
+try{data=JSON.parse(await unseal(f.content,creds.pass))}catch{throw Error('Пароль шифрования не подходит к сохранённым данным.')}
+if(!valid(data))throw Error('Неизвестный формат сохранения.')
+return {data,sha:f.sha}
+}
+function scheduleSync(delay=500){if(!credentials||blocked)return;clearTimeout(timer);timer=setTimeout(runSync,delay)}
+async function runSync(){
+if(!credentials||busy||blocked)return
+if(!navigator.onLine){setStatus('Без сети · локально');return}
+busy=true;const creds=credentials
+setStatus('Синхронизация…')
 try{
-msg.textContent='Проверка доступа…'
-const headers={Authorization:'Bearer '+field.get('pat').trim(),Accept:'application/vnd.github+json'}
-form.elements.pat.value='';form.elements.pass.value=''
-const api=async(path,options={})=>fetch('https://api.github.com/repos/3k-pro/english-learning'+path,{...options,headers,cache:'no-store',redirect:'error'})
-const repo=await api('')
-if(!repo.ok||!(await repo.json()).private)throw Error('Проверь доступ токена к закрытому репозиторию english-learning.')
-const path='/contents/daily-english-v1.json',res=await api(path)
-if(!res.ok&&res.status!==404)throw Error('Не удалось прочитать файл. Проверь право Contents.')
-const file=res.ok?await res.json():null
-if(!file&&!push)throw Error('Сохранений ещё нет. Сначала сохрани прогресс на основном устройстве.')
-const encode=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join('')),decode=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),enc=new TextEncoder()
-const salt=file?decode(file.content).slice(0,16):crypto.getRandomValues(new Uint8Array(16))
-const base=await crypto.subtle.importKey('raw',enc.encode(field.get('pass')),'PBKDF2',false,['deriveKey'])
-const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
-let data
-if(file){
-const arr=decode(file.content)
-try{data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:arr.slice(16,28)},key,arr.slice(28))))}catch{throw Error('Неверный пароль или повреждённый файл.')}
-if(!push){
-if(!data.days||!data.words||!data.scores||!data.runs)throw Error('Неизвестный формат данных.')
-if(localStorage.dirty&&!confirm('Заменить местные несохранённые ответы версией из GitHub?')){msg.textContent='Загрузка отменена';return}
-localStorage.dailyEN1=JSON.stringify(data);localStorage.remoteVersion=file.sha;localStorage.removeItem('dirty');location.reload();return
+const file=await remote(creds)
+if(creds!==credentials)return
+const base=localStorage.remoteVersion||'',raw=snapshot()
+const dirty=localStorage.dirty==='1'
+if(file&&file.sha!==base){
+if(snapshot()===JSON.stringify(file.data)){localStorage.remoteVersion=file.sha;localStorage.removeItem('dirty');setStatus('✓ Сохранено');return}
+if(dirty||(!base&&hasProgress(s))){blocked=true;setStatus('Конфликт версий');return}
+if(modal.open){setStatus('Есть обновление');return}
+adopt(file.data,file.sha);setStatus('✓ Сохранено');return
 }
-if(file.sha!==localStorage.remoteVersion)throw Error('Версия на GitHub изменилась. Сохранение остановлено. Загрузка заменит местные ответы.')
+if(!file&&base){blocked=true;setStatus('Сохранение GitHub отсутствует');return}
+if(dirty||(!file&&hasProgress(s))){
+const content=await seal(raw,creds.pass)
+if(creds!==credentials)return
+const res=await api(path,{method:'PUT',body:JSON.stringify({message:'Auto-sync encrypted English progress',content,...(file?{sha:file.sha}:{})})},creds)
+if(res.status===409||res.status===422){blocked=true;setStatus('Конфликт версий');return}
+if(!res.ok)throw Error('Не удалось сохранить. Проверь права Contents: read/write.')
+localStorage.remoteVersion=(await res.json()).content.sha
+if(raw===snapshot())localStorage.removeItem('dirty')
 }
-const iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(raw))
-const write=await api(path,{method:'PUT',body:JSON.stringify({message:'Sync encrypted lesson progress',content:encode([...salt,...iv,...new Uint8Array(cipher)]),sha:file?.sha})})
-if(!write.ok)throw Error('Сохранение не выполнено. Проверь права записи и версию файла.')
-localStorage.remoteVersion=(await write.json()).content.sha
-if(raw===JSON.stringify(s))localStorage.removeItem('dirty')
-syncLabel();msg.textContent='Прогресс сохранён в GitHub.'
-}catch(err){msg.textContent=navigator.onLine?err.message:'Нет сети. Результаты остались на устройстве.'}
-finally{buttons.forEach(b=>b.disabled=false)}
+setStatus(localStorage.dirty?'Ожидает сохранения':'✓ Сохранено')
+}catch(e){setStatus(navigator.onLine?e.message:'Без сети · локально')}
+finally{busy=false;if(credentials&&!blocked&&localStorage.dirty&&syncState==='Ожидает сохранения')scheduleSync()}
+}
+function backup(){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.href=url;a.download='daily-english-local-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function openSync(force=false){
+const saved=localStorage.getItem(vaultName)
+if(credentials&&!force){
+show('Автосинхронизация','<p>Ответы автоматически отправляются в GitHub. При переходе на другое устройство открой приложение и разблокируй синхронизацию.</p><p id=syncmsg role=status></p><div class=flex wrap><button class=light id=retry>Проверить сейчас</button><button class=light id=change>Сменить подключение</button><button class=light id=lock>Заблокировать</button></div>'+(blocked?'<p>Есть разные версии данных. Твои локальные ответы сохранены. Скачай копию перед загрузкой версии GitHub.</p><button class=light id=backup>Скачать локальную копию</button><button class=light id=useRemote>Загрузить версию GitHub</button>':''))
+$('syncmsg').textContent=syncState
+$('retry').onclick=()=>{blocked=false;runSync()}
+$('change').onclick=()=>openSync(true)
+$('lock').onclick=()=>{credentials=null;clearTimeout(timer);setStatus('Заблокировано');modal.close()}
+if($('backup'))$('backup').onclick=backup
+if($('useRemote'))$('useRemote').onclick=async()=>{if(busy||!confirm('Скачать копию местного прогресса и заменить его версией GitHub?'))return;busy=true;try{const f=await remote();if(!f)throw Error('На GitHub пока нет сохранения.');backup();localStorage.setItem('english.conflictBackup',snapshot());modal.close();adopt(f.data,f.sha);blocked=false;setStatus('✓ Сохранено')}catch(e){setStatus(e.message)}finally{busy=false}}
+return
+}
+const setup=force||!saved
+show(setup?'Настройка автосинхронизации':'Разблокировать синхронизацию',
+(setup?'<p>Один раз на устройстве создай или вставь <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained токен GitHub</a> только для english-learning, Contents — Read and write.</p>':'<p>Ключ GitHub уже сохранён в этом браузере в зашифрованном виде. Введи пароль, чтобы автоматически сохранять и получать прогресс.</p>')+
+'<form id=syncForm>'+(setup?'<label>Токен GitHub<input type=password required autocomplete=off name=pat></label>':'')+'<label>Пароль шифрования<input name=pass type=password required minlength=12 autocomplete="current-password" placeholder="Минимум 12 символов"></label><small>Один и тот же пароль на всех устройствах. Храни его безопасно — восстановление не предусмотрено.</small>'+(setup?'<label style="display:flex;gap:9px;align-items:center"><input type=checkbox name=remember checked style="width:auto">Запомнить токен на этом устройстве (зашифрован паролем)</label>':'')+'<button class=primary>Включить автосинхронизацию</button><p id=syncmsg role=status></p></form>'+(saved&&!setup?'<button class=light id=resetCred>Настроить заново</button>':''))
+if($('resetCred'))$('resetCred').onclick=()=>openSync(true)
+const form=$('syncForm')
+form.onsubmit=async e=>{
+e.preventDefault();if(busy)return;busy=true;const button=form.querySelector('button');button.disabled=true
+const f=new FormData(form),pass=f.get('pass')
+try{
+setStatus('Подключение…')
+let token=setup?f.get('pat').trim():await unseal(saved,pass)
+const candidate={token,pass}
+if(!token)throw Error('Введи токен.')
+let file=await remote(candidate)
+if(setup){const check=await api('',{},candidate);if(!check.ok||!(await check.json()).private)throw Error('Токен должен иметь доступ к приватному english-learning.')
+if(f.get('remember'))localStorage.setItem(vaultName,await seal(token,pass));else localStorage.removeItem(vaultName)}
+credentials=candidate;blocked=false
+setStatus('Подключено')
+modal.close()
+}catch(e){setStatus(e.name==='OperationError'?'Неверный пароль.':e.message);button.disabled=false}
+finally{busy=false;if(credentials)scheduleSync(0)}
 }
 }
+cloud.onclick=()=>openSync()
+syncLabel()
+window.addEventListener('online',()=>scheduleSync(0))
+window.addEventListener('focus',()=>scheduleSync(0))
+window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&localStorage.dirty)runSync();else scheduleSync(0)})
+setInterval(()=>{if(document.visibilityState==='visible')scheduleSync(0)},45000)
+if(localStorage.getItem(vaultName))openSync()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
