@@ -103,8 +103,17 @@ const response=await api(path,{},creds)
 if(response.status===404){const r=await api('',{},creds);if(!r.ok||!(await r.json()).private)throw Error('Проверь доступ к приватному english-learning.');return null}
 if(!response.ok)throw Error(response.status===401?'Ключ GitHub истёк. Подключи заново.':'GitHub временно не отвечает или запрещает доступ.')
 const f=await response.json();let data
-try{data=JSON.parse(await unseal(f.content,creds.pass))}catch{throw Error('Пароль шифрования не подходит к сохранённым данным.')}
-if(!valid(data))throw Error('Неизвестный формат сохранения.')
+if(typeof f.content!=='string'||!f.content.trim()||!f.sha||(f.encoding&&f.encoding!=='base64'))throw Error('GitHub вернул неполный или неизвестный формат файла прогресса. Данные не изменены.')
+const blob=f.content.replace(/\s/g,'')
+let decrypted=false
+// Accept both raw encrypted bytes and a text file containing the encrypted Base64.
+const candidates=[blob]
+try{const inner=dec.decode(un64(blob)).trim().replace(/\s/g,'');if(/^[A-Za-z0-9+/]+={0,2}$/.test(inner)&&inner.length%4===0&&inner!==blob)candidates.push(inner)}catch{}
+for(const candidate of candidates){
+try{const plaintext=await unseal(candidate,creds.pass);decrypted=true;data=JSON.parse(plaintext);if(valid(data))break}catch{}
+}
+if(!decrypted)throw Error('Не удалось расшифровать сохранение GitHub. Возможно, другой пароль или повреждённый файл. Данные не изменены.')
+if(!valid(data))throw Error('Неизвестный формат сохранения. Данные не изменены.')
 return {data,sha:f.sha}
 }
 function scheduleSync(delay=500){if(!credentials||blocked)return;clearTimeout(timer);timer=setTimeout(runSync,delay)}
@@ -162,7 +171,8 @@ e.preventDefault();if(busy)return;busy=true;const button=form.querySelector('but
 const f=new FormData(form),pass=f.get('pass')
 try{
 setStatus('Подключение…')
-let token=setup?f.get('pat').trim():await unseal(saved,pass)
+let token
+if(setup){token=f.get('pat').trim()}else{try{token=await unseal(saved,pass)}catch{throw Error('Неверный пароль для токена, сохранённого в этом браузере. Прогресс не изменён.')}}
 const candidate={token,pass}
 if(!token)throw Error('Введи токен.')
 let file=await remote(candidate)
