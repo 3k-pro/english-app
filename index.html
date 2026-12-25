@@ -373,7 +373,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
 </script><dialog id="questBox" style="padding:0;width:96vw;max-width:1060px"><button onclick="document.getElementById('questBox').close()">Вернуться в Daily English</button><iframe title="Comic Quest" style="display:block;width:100%;height:80dvh;border:none"></iframe></dialog><script>
 window.readQuest=()=>structuredClone(s.comicQuest||{})
 window.writeQuest=d=>{const target=s.comicQuest??={};for(const [k,v] of Object.entries(d)){const old=target[k];target[k]={step:Math.max(old?.step||0,v.step),miss:[...new Set([...(old?.miss||[]),...v.miss])]}}save()}
-document.getElementById('questBtn').onclick=()=>{let box=document.getElementById('questBox');box.querySelector('iframe').src='./comic-quest.html';box.showModal()}
+function questTarget(path){
+ const d=window.readQuest()
+ const code=Array.from({length:5},(_,i)=>{let a=d[i]||{};return String(Math.max(0,Math.min(4,Number(a.step)||0)))+String.fromCharCode(97+[0,1,2,3].reduce((m,k)=>m+(a.miss?.includes(k)?1<<k:0),0))}).join('')
+ return 'https://lika-quest-7219.endearingdeck33.chatgpt.site/'+path+(code==='0a0a0a0a0a'?'':'#previous='+code)
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a.parent-link');if(a)a.href=questTarget('parent')})
+document.getElementById('questBtn').onclick=()=>location.assign(questTarget(''))
 document.getElementById('questBox').onclose=()=>window.speechSynthesis?.cancel()
 if(new URLSearchParams(location.search).get('quest')==='1'&&!document.querySelector('dialog[open]'))document.getElementById('questBtn').click()
 </script></html>
